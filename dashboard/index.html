@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dapunterlee" />
+  <meta name="description" content="Multi-market signal analysis, Telegram alerts and MT5 auto trading for demo and live accounts." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ws: wss: http: https:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; manifest-src 'self'; worker-src 'self'" />
+  <title>Dapunterlee</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="relay-auth" class="auth-screen" hidden>
+    <form id="auth-form" class="auth-card" autocomplete="on">
+      <img class="auth-logo" src="logo.png" alt="Dapunterlee logo" />
+      <div class="auth-kicker">Dapunterlee Cloud</div>
+      <h1 id="auth-title">Sign in</h1>
+      <p id="auth-subtitle">Access your paired laptop from your phone or another computer.</p>
+      <div id="auth-error" class="auth-error" hidden></div>
+      <label class="auth-field" for="auth-email">
+        <span>Email</span>
+        <input id="auth-email" type="email" autocomplete="username" placeholder="you@example.com" required />
+      </label>
+      <label class="auth-field" for="auth-password">
+        <span>Password</span>
+        <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required />
+      </label>
+      <button class="btn primary auth-submit" id="auth-submit" type="submit">Sign in</button>
+      <button class="btn ghost auth-switch" id="auth-mode-toggle" type="button">Create a new account</button>
+      <p class="auth-foot">One account isolates your laptop, broker connection and trading history from other users.</p>
+    </form>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="logo.png" alt="Dapunterlee logo" />
+        <div>
+          <div class="brand-name">Dapunterlee</div>
+          <div class="brand-sub">Forex Bot</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-page="signals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 3-4 3 2 4-6" /></svg>
+          <span>Signals</span>
+          <span class="nav-badge" id="nav-signal-count">0</span>
+        </button>
+        <button class="nav-item" data-page="journal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M8 7h8M8 11h6" /></svg>
+          <span>Journal</span>
+        </button>
+        <button class="nav-item" data-page="autotrade">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z" /></svg>
+          <span>Auto Trade</span>
+        </button>
+        <button class="nav-item" data-page="setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+          <span>Setup</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">System Status</div>
+        <div class="status-row">
+          <span class="status-dot" id="side-dot-browser"></span>
+          <span>Browser</span>
+          <b id="side-browser">Offline</b>
+        </div>
+        <div class="status-row">
+          <span class="status-dot" id="side-dot-telegram"></span>
+          <span>Telegram</span>
+          <b id="side-telegram">Stopped</b>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">v0.3.6 · Local &amp; Remote</div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-subtitle">Monitor market analysis and generated signals</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill off" id="pill-browser"><i></i>Browser offline</span>
+          <span class="pill off" id="pill-telegram"><i></i>Telegram stopped</span>
+          <button class="btn ghost theme-toggle" id="btn-theme" type="button" aria-label="Switch theme" title="Theme: System">
+            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+            <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+            <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            <span id="theme-label">System</span>
+          </button>
+          <button class="btn ghost" id="btn-refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" /></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div id="relay-bar" class="relay-bar" hidden>
+        <div class="relay-device">
+          <span class="pill off" id="pill-device"><i></i><span id="device-pill-text">No laptop paired</span></span>
+          <select id="device-select" aria-label="Paired laptop"></select>
+        </div>
+        <div class="relay-bar-actions">
+          <button type="button" class="btn ghost small" id="btn-pair-laptop">Pair laptop</button>
+          <button type="button" class="btn ghost small" id="btn-relay-devices">Refresh</button>
+          <button type="button" class="btn ghost small" id="btn-logout">Sign out</button>
+        </div>
+      </div>
+
+      <main class="content">
+        <section id="page-overview" class="page">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 5-7" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Signals</span>
+                <strong id="stat-total">0</strong>
+                <small>All recorded signals</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Win Rate</span>
+                <strong id="stat-winrate">0%</strong>
+                <small id="stat-record">0 wins · 0 losses</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 8.5l7 1-5 4.9 1.2 7L12 18l-6.2 3.4L7 14.4 2 9.5l7-1z" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Grade A Setups</span>
+                <strong id="stat-gradea">0</strong>
+                <small>High-quality signals</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Approved</span>
+                <strong id="stat-approved">0</strong>
+                <small>Passed validator</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-main">
+            <div class="card run-card">
+              <div class="card-head">
+                <div>
+                  <h2>Run Analysis</h2>
+                  <p>Pick a market, pair and mode to start a session</p>
+                </div>
+                <span class="soft-badge" id="run-status">Idle</span>
+              </div>
+              <div class="card-body">
+                <div class="current-pair">
+                  <span class="meta-dot"></span>
+                  <span id="current-pair">OANDA:GBPUSD · INTRADAY</span>
+                  <span class="timer" id="run-timer">00:00:00</span>
+                </div>
+                <div class="form-row two">
+                  <div class="field">
+                    <label for="market-select">Market</label>
+                    <select id="market-select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="pair-select">Pair</label>
+                    <select id="pair-select"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="custom-symbol">Custom symbol <span class="optional">Optional</span></label>
+                  <input id="custom-symbol" type="text" placeholder="EXCHANGE:SYMBOL (e.g. OANDA:EURUSD)" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label>Analysis Mode</label>
+                  <div class="mode-group" id="mode-group">
+                    <button type="button" class="mode-option" data-mode="swing">
+                      <strong>Swing</strong><small>1MO – 1M</small>
+                    </button>
+                    <button type="button" class="mode-option active" data-mode="intraday">
+                      <strong>Intraday</strong><small>1D – 1M</small>
+                    </button>
+                    <button type="button" class="mode-option" data-mode="scalping">
+                      <strong>Scalping</strong><small>1H – 1M</small>
+                    </button>
+                  </div>
+                </div>
+                <div class="progress-box" id="progress-box" hidden>
+                  <span class="spinner"></span>
+                  <span id="progress-text">Starting…</span>
+                </div>
+                <div class="action-row">
+                  <button type="button" class="btn primary" id="btn-start">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                    <span id="btn-start-label">Start Analysis</span>
+                  </button>
+                  <button type="button" class="btn ghost" id="btn-stop" disabled>Stop Browser</button>
+                  <button type="button" class="btn ghost" id="btn-restart" disabled>Restart</button>
+                  <button type="button" class="btn ghost" id="btn-telegram-toggle">Enable Telegram</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card result-card">
+              <div class="card-head">
+                <div>
+                  <h2>Latest Analysis</h2>
+                  <p>Result of the most recent run</p>
+                </div>
+                <span class="soft-badge" id="result-badge">Waiting</span>
+              </div>
+              <div class="card-body" id="result">
+                <div class="empty-state">
+                  <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 3-4 3 2 4-6" /></svg>
+                  </div>
+                  <strong>No analysis yet</strong>
+                  <span>Choose a pair and start an analysis to see the AI verdict here.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-lower">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Recent Signals</h2>
+                  <p>Latest trade signals from the database</p>
+                </div>
+                <button class="btn ghost small" data-goto="signals">View all</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Pair</th>
+                      <th>Direction</th>
+                      <th>Entry</th>
+                      <th>Stop</th>
+                      <th>TP1</th>
+                      <th>Grade</th>
+                      <th>Created</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-signals-body">
+                    <tr><td colspan="7" class="table-empty">No signals yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card activity-card">
+              <div class="card-head">
+                <div>
+                  <h2>Live Activity</h2>
+                  <p>Recent system events</p>
+                </div>
+              </div>
+              <div class="activity-list" id="activity-list">
+                <div class="activity-empty">No activity yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-signals" class="page" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Signal History</h2>
+                <p id="signals-count">0 signals</p>
+              </div>
+              <div class="toolbar">
+                <input id="signal-search" type="search" placeholder="Search pair or reason…" />
+                <select id="signal-grade-filter">
+                  <option value="">All grades</option>
+                  <option value="A">Grade A</option>
+                  <option value="B">Grade B</option>
+                  <option value="C">Grade C</option>
+                </select>
+                <button class="btn ghost small" id="btn-refresh-signals">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Pair</th>
+                    <th>Direction</th>
+                    <th>Entry</th>
+                    <th>Stop</th>
+                    <th>TP1</th>
+                    <th>TP2</th>
+                    <th>TP3</th>
+                    <th>Confidence</th>
+                    <th>Grade</th>
+                    <th>Auto Trade</th>
+                    <th>Created</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="signals-body">
+                  <tr><td colspan="12" class="table-empty">No signals yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-journal" class="page" hidden>
+          <div class="at-warning" id="journal-warning" hidden>
+            <div class="at-warning-copy">
+              <strong>Trade journal notice</strong>
+              <span id="journal-warning-text"></span>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">MT5 Account</span>
+                <strong id="journal-account">Disconnected</strong>
+                <small id="journal-account-meta">Connect MetaTrader 5 to load the journal</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Wins</span>
+                <strong id="journal-wins">0</strong>
+                <small id="journal-wins-meta">Win rate 0%</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Losses</span>
+                <strong id="journal-losses">0</strong>
+                <small id="journal-losses-meta">Breakeven 0</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 3-4 3 2 4-6" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Net P&amp;L</span>
+                <strong id="journal-net">—</strong>
+                <small id="journal-net-meta">Closed trades</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Current Account Journal</h2>
+                <p id="journal-subtitle">Wins, losses and closed trades for the MT5 account currently logged in</p>
+              </div>
+              <button type="button" class="btn ghost small" id="btn-journal-refresh">Refresh</button>
+            </div>
+            <div class="card-body">
+              <div class="at-kv" id="journal-details">
+                <div class="at-kv-row"><span>Status</span><b>Waiting for MT5</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card at-table-card">
+            <div class="card-head">
+              <div>
+                <h2>Closed Trades — Wins &amp; Losses</h2>
+                <p>Each MT5 login has its own journal; switching accounts starts a fresh view</p>
+              </div>
+            </div>
+            <div class="table-wrap journal-trades-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Close Time</th>
+                    <th>Ticket</th>
+                    <th>Symbol</th>
+                    <th>Side</th>
+                    <th>Volume</th>
+                    <th>Open</th>
+                    <th>Close</th>
+                    <th>Net P&amp;L</th>
+                    <th>Result</th>
+                    <th>Magic</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-trades-body">
+                  <tr><td colspan="10" class="table-empty">No closed trades in this account journal yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card at-table-card">
+            <div class="card-head">
+              <div>
+                <h2>Saved Account Journals</h2>
+                <p>Log back into a previous MT5 account to resume its journal from where it stopped</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Server</th>
+                    <th>Closed</th>
+                    <th>Wins</th>
+                    <th>Losses</th>
+                    <th>Net P&amp;L</th>
+                    <th>Last Updated</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-accounts-body">
+                  <tr><td colspan="8" class="table-empty">No saved account journals yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-autotrade" class="page" hidden>
+          <div class="at-warning" id="at-warning" hidden>
+            <div class="at-warning-copy">
+              <strong id="at-warning-title">Auto Trade warning</strong>
+              <span id="at-warning-text"></span>
+            </div>
+            <button type="button" class="btn ghost small" id="btn-at-warning-signals">View signals</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Auto Trade</span>
+                <strong id="at-policy-state">Off</strong>
+                <small id="at-mode-label">Dry run</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5" /><path d="M4 19h16" /><path d="m7 15 3-4 3 2 4-6" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">MT5 Account</span>
+                <strong id="at-account">Disconnected</strong>
+                <small id="at-account-meta">Start MT5 and connect</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon violet">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Balance / Equity</span>
+                <strong id="at-balance">—</strong>
+                <small id="at-equity">Equity —</small>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h10" /></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Positions</span>
+                <strong id="at-open-positions">0</strong>
+                <small id="at-auto-positions">Auto 0 · Daily P&amp;L —</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-main">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>MetaTrader 5 Execution</h2>
+                  <p>Local bridge — app signals execute market orders on the logged-in demo or live account</p>
+                </div>
+                <span class="soft-badge" id="at-bridge-badge">Stopped</span>
+              </div>
+              <div class="card-body">
+                <div class="at-kv">
+                  <div class="at-kv-row"><span>Bridge</span><b id="at-bridge-code">Not connected</b></div>
+                  <div class="at-kv-row"><span>Server</span><b id="at-server">—</b></div>
+                  <div class="at-kv-row"><span>Login</span><b id="at-login">—</b></div>
+                  <div class="at-kv-row"><span>Trade mode</span><b id="at-trade-mode">—</b></div>
+                  <div class="at-kv-row"><span>Free margin</span><b id="at-free-margin">—</b></div>
+                  <div class="at-kv-row"><span>Margin level</span><b id="at-margin-level">—</b></div>
+                  <div class="at-kv-row"><span>Leverage</span><b id="at-leverage">—</b></div>
+                  <div class="at-kv-row"><span>Daily auto P&amp;L</span><b id="at-daily-pnl">—</b></div>
+                </div>
+                <div class="at-note" id="at-bridge-message">Auto-trading is off. Configure the policy and enable it when ready.</div>
+                <div class="action-row">
+                  <button type="button" class="btn primary small" id="btn-at-connect">Connect MT5</button>
+                  <button type="button" class="btn ghost small" id="btn-at-refresh">Refresh</button>
+                  <button type="button" class="btn danger-soft" id="btn-at-close-all">Close Auto Positions</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Auto Trade Policy</h2>
+                  <p>Grades A+B, all approved markets — one position per signal at TP3 with SL, auto lot at 5% risk</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="autotrade-form" autocomplete="off">
+                  <div class="form-grid">
+                    <div class="field full">
+                      <label>Execution Mode</label>
+                      <div class="at-check-row">
+                        <label class="checkbox-label">
+                          <input id="at-enabled" type="checkbox" />
+                          <span><strong>Enable Auto Trade</strong><small>Execute approved signals automatically</small></span>
+                        </label>
+                        <label class="checkbox-label">
+                          <input id="at-dry-run" type="checkbox" />
+                          <span><strong>Dry Run</strong><small>Validate orders without sending them</small></span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="at-grades">Signal Grades</label>
+                      <input id="at-grades" type="text" placeholder="A,B" spellcheck="false" />
+                    </div>
+                    <div class="field">
+                      <label for="at-min-confidence">Minimum Confidence</label>
+                      <input id="at-min-confidence" type="number" min="0" max="100" step="1" />
+                    </div>
+                    <div class="field">
+                      <label for="at-risk-per-trade">Risk Per Signal (%)</label>
+                      <input id="at-risk-per-trade" type="number" value="5" readonly />
+                      <span class="hint">Fixed at 5% of account balance for auto lot sizing.</span>
+                    </div>
+                    <div class="field">
+                      <label for="at-max-portfolio">Portfolio Risk Warning Cap (%)</label>
+                      <input id="at-max-portfolio" type="number" min="0.01" max="100" step="any" />
+                      <span class="hint">Warning only — never blocks or reduces the 5% suggested lot.</span>
+                    </div>
+                    <div class="field">
+                      <label for="at-max-positions-symbol">Max Auto Positions Per Symbol</label>
+                      <input id="at-max-positions-symbol" type="number" min="1" max="50" step="1" />
+                    </div>
+                    <div class="field">
+                      <label for="at-max-open">Max Total Open Positions</label>
+                      <input id="at-max-open" type="number" min="1" max="500" step="1" />
+                    </div>
+                    <div class="field">
+                      <label for="at-daily-loss">Daily Loss Stop (%)</label>
+                      <input id="at-daily-loss" type="number" min="0" max="100" step="0.1" />
+                    </div>
+                    <div class="field">
+                      <label for="at-margin-level">Minimum Margin Level (%)</label>
+                      <input id="at-margin-level" type="number" min="0" max="10000" step="10" />
+                    </div>
+                    <div class="field">
+                      <label for="at-magic">Magic Number</label>
+                      <input id="at-magic" type="number" min="1" max="2147483647" step="1" />
+                    </div>
+                    <div class="field">
+                      <label for="at-bridge-port">Bridge Port</label>
+                      <input id="at-bridge-port" type="number" min="1024" max="65535" step="1" />
+                    </div>
+                    <div class="field full">
+                      <label for="at-symbol-map">Symbol Map (JSON)</label>
+                      <textarea id="at-symbol-map" class="at-textarea" rows="3" placeholder='{"BINANCE:BTCUSDT":"BTCUSDm","OANDA:XAUUSD":"XAUUSDm"}' spellcheck="false"></textarea>
+                      <span class="hint">Optional source → broker overrides. Unmapped symbols are resolved automatically against the MT5 broker list; unsupported symbols are skipped.</span>
+                    </div>
+                  </div>
+                  <div class="at-form-actions">
+                    <button type="button" class="btn ghost small" id="btn-at-reload">Reset From Saved</button>
+                    <button type="submit" class="btn primary small" id="btn-at-save">Save Policy</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="card at-calc-card">
+            <div class="card-head">
+              <div>
+                <h2>Auto Lot Size Calculator</h2>
+                <p>Auto-calculates lots for standard, mini, micro and cent accounts from live balance, fixed 5% risk, entry and stop loss using MT5 broker specifications</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="lot-calc-form" autocomplete="off" class="calc-layout">
+                <div class="form-grid calc-form-grid">
+                  <div class="field">
+                    <label for="lc-symbol">Symbol / Pair</label>
+                    <input id="lc-symbol" type="text" placeholder="EURUSD or XAUUSD" spellcheck="false" />
+                  </div>
+                  <div class="field">
+                    <label for="lc-side">Direction</label>
+                    <select id="lc-side">
+                      <option value="buy">BUY</option>
+                      <option value="sell">SELL</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="lc-entry">Entry Price <span class="optional">Live if blank</span></label>
+                    <input id="lc-entry" type="number" step="any" min="0" placeholder="Live market price" />
+                  </div>
+                  <div class="field">
+                    <label for="lc-sl">Stop Loss</label>
+                    <input id="lc-sl" type="number" step="any" min="0" placeholder="Required" />
+                  </div>
+                  <div class="field">
+                    <label for="lc-balance">Account Balance</label>
+                    <input id="lc-balance" type="number" step="any" min="0" />
+                  </div>
+                  <div class="field">
+                    <label for="lc-risk">Risk Per Trade (%)</label>
+                    <input id="lc-risk" type="number" value="5" readonly />
+                    <span class="hint">Fixed 5% — no manual lot or position input.</span>
+                  </div>
+                  <div class="field calc-submit-field">
+                    <button type="submit" class="btn primary" id="btn-lc-calc">Calculate Auto Lot</button>
+                  </div>
+                </div>
+                <div class="calc-result" id="lc-result">
+                  <div class="calc-empty">Enter a symbol and stop loss, then calculate.</div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card at-table-card">
+            <div class="card-head">
+              <div>
+                <h2>Open Positions</h2>
+                <p id="at-positions-subtitle">All positions on the connected MT5 account</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Symbol</th>
+                    <th>Side</th>
+                    <th>Lots</th>
+                    <th>Open</th>
+                    <th>Stop Loss</th>
+                    <th>Take Profit</th>
+                    <th>P&amp;L</th>
+                    <th>Source</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="at-positions-body">
+                  <tr><td colspan="10" class="table-empty">No MT5 positions.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card at-table-card">
+            <div class="card-head">
+              <div>
+                <h2>Auto Trade Executions</h2>
+                <p>Recent approved signals and their MT5 execution results</p>
+              </div>
+              <button type="button" class="btn ghost small" id="btn-at-refresh-exec">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Signal</th>
+                    <th>Broker Symbol</th>
+                    <th>Grade</th>
+                    <th>Side</th>
+                    <th>Status</th>
+                    <th>Tickets / Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="at-executions-body">
+                  <tr><td colspan="7" class="table-empty">No auto-trade executions yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-setup" class="page" hidden>
+          <div class="card setup-card">
+            <div class="card-head">
+              <div>
+                <h2>Requirements &amp; Installation</h2>
+                <p>Install these components so chart capture, AI analysis, Telegram alerts, MT5 Auto Trade and remote access work correctly</p>
+              </div>
+              <span class="soft-badge">Windows 10/11 64-bit</span>
+            </div>
+            <div class="card-body">
+              <div class="req-grid">
+                <div class="req-card">
+                  <div class="req-head"><h3>Core software</h3><span class="soft-badge good">Required</span></div>
+                  <ul class="req-list">
+                    <li><strong>Node.js 18+ and npm</strong><small>Runs the dashboard server, analysis engine and capture service. Verify with <code>node -v</code> and <code>npm -v</code>.</small></li>
+                    <li><strong>Project dependencies</strong><small>Express, Playwright, Telegram, WebSocket, image and logging packages. Run <code>npm install</code> in the app folder.</small></li>
+                    <li><strong>Gemini API key(s)</strong><small>Required for AI analyst and validator calls. Add in <code>Settings → AI Configuration</code> or <code>.env</code>.</small></li>
+                    <li><strong>Internet access and free ports</strong><small>Needed for TradingView, Gemini, Telegram and relay. Keep local ports <code>3199</code> (dashboard) and <code>3310</code> (MT5 bridge) free.</small></li>
+                  </ul>
+                </div>
+
+                <div class="req-card">
+                  <div class="req-head"><h3>Chart capture</h3><span class="soft-badge good">Required</span></div>
+                  <ul class="req-list">
+                    <li><strong>Playwright Chromium</strong><small>Opens TradingView, injects the capture panel and takes chart screenshots. Run <code>npm run install:playwright</code>.</small></li>
+                    <li><strong>TradingView access</strong><small>The bot uses TradingView charts for every analysis run. Sign in inside the opened browser if your charts require it.</small></li>
+                    <li><strong>Chrome or Microsoft Edge</strong><small>Fallback capture browser for packaged builds when the bundled Playwright browser is unavailable.</small></li>
+                  </ul>
+                </div>
+
+                <div class="req-card">
+                  <div class="req-head"><h3>Telegram alerts</h3><span class="soft-badge">For signals</span></div>
+                  <ul class="req-list">
+                    <li><strong>Telegram bot token</strong><small>Create a bot with <code>@BotFather</code>, then paste the token in <code>Settings → Telegram Bot</code>.</small></li>
+                    <li><strong>Owner chat ID</strong><small>Numeric chat ID that receives signals and can use owner commands. Paste it in <code>Settings → Telegram Bot</code>.</small></li>
+                  </ul>
+                </div>
+
+                <div class="req-card">
+                  <div class="req-head"><h3>Auto Trade — MetaTrader 5</h3><span class="soft-badge">For trading</span></div>
+                  <ul class="req-list">
+                    <li><strong>MetaTrader 5 terminal</strong><small>Installed, running and logged into the intended demo or live account on this Windows laptop.</small></li>
+                    <li><strong>Python 3.10+ (64-bit recommended)</strong><small>Runs the local MT5 bridge. Verify with <code>python --version</code> or <code>py --version</code>.</small></li>
+                    <li><strong>MetaTrader5 Python package</strong><small>Reads account, symbols and positions, and sends orders. Run <code>python -m pip install MetaTrader5</code>.</small></li>
+                    <li><strong>Broker symbols and Symbol Map</strong><small>Unsupported symbols are rejected. If your broker uses suffixes such as <code>EURUSDm</code>, add a mapping in <code>Auto Trade → Symbol Map</code>.</small></li>
+                  </ul>
+                </div>
+
+                <div class="req-card">
+                  <div class="req-head"><h3>Native desktop build</h3><span class="soft-badge">For building</span></div>
+                  <ul class="req-list">
+                    <li><strong>Rust toolchain via rustup</strong><small>Compiles the Tauri desktop shell. Verify with <code>rustc --version</code> and <code>cargo --version</code>.</small></li>
+                    <li><strong>Microsoft C++ Build Tools + Windows SDK</strong><small>Required to link native Windows binaries for Tauri. Install the <code>VCTools</code> workload.</small></li>
+                    <li><strong>WebView2 Runtime</strong><small>Renders the desktop window. Usually preinstalled on Windows 10/11; otherwise install Microsoft Edge WebView2 Runtime.</small></li>
+                  </ul>
+                </div>
+
+                <div class="req-card">
+                  <div class="req-head"><h3>Remote mobile access</h3><span class="soft-badge">Optional</span></div>
+                  <ul class="req-list">
+                    <li><strong>Relay server with Node.js 18+</strong><small>Self-hosted relay connects your phone PWA to this laptop. Run <code>npm install</code> and <code>npm run relay</code> on the relay host.</small></li>
+                    <li><strong>HTTPS / WSS via Caddy or Nginx</strong><small>Required for PWA service workers and secure cookies. Set <code>RELAY_PUBLIC_URL</code> and use port <code>3220</code> by default.</small></li>
+                    <li><strong>Modern phone browser</strong><small>Install the dashboard with <strong>Add to Home Screen</strong> / <strong>Install app</strong> after pairing.</small></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="req-commands">
+                <div class="req-command">
+                  <div class="req-command-head">
+                    <div><strong>PowerShell installation</strong><small>Run in an elevated terminal, then restart it</small></div>
+                    <button type="button" class="btn ghost small copy-cmd-btn" data-copy="setup-core-cmd">Copy</button>
+                  </div>
+                  <pre class="install-code" id="setup-core-cmd">winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Rustlang.Rustup -e
+winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"</pre>
+                </div>
+                <div class="req-command">
+                  <div class="req-command-head">
+                    <div><strong>Project setup and Auto Trade bridge</strong><small>Run from the application folder</small></div>
+                    <button type="button" class="btn ghost small copy-cmd-btn" data-copy="setup-project-cmd">Copy</button>
+                  </div>
+                  <pre class="install-code" id="setup-project-cmd">npm install
+npm run install:playwright
+python -m pip install MetaTrader5
+
+# Run native app (development)
+npm run dev
+
+# Or run dashboard only at http://127.0.0.1:3199
+npm start
+
+# Build Windows installer
+npm run build:app</pre>
+                </div>
+              </div>
+              <div class="at-note">Auto Trade is disabled and in dry-run mode by default. It can execute on any logged-in MT5 account, demo or live. Enable it only after MT5, Python and the MetaTrader5 package are installed and verified from the Auto Trade page.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-settings" class="page" hidden>
+          <form id="settings-form" autocomplete="off">
+            <div class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>AI Configuration</h2>
+                  <p>Gemini API keys and analyst / validator model settings</p>
+                </div>
+              </div>
+              <div class="card-body form-grid">
+                <div class="field full">
+                  <label for="ai-api-keys">Gemini API Keys</label>
+                  <div class="input-with-btn">
+                    <input id="ai-api-keys" type="password" placeholder="AIza…,AIza…" spellcheck="false" />
+                    <button type="button" class="btn ghost small reveal-btn" data-target="ai-api-keys">Show</button>
+                  </div>
+                  <span class="hint">Comma-separated keys. Rotated automatically on failures.</span>
+                </div>
+                <div class="field">
+                  <label for="ai-analyst-model">Analyst Model</label>
+                  <input id="ai-analyst-model" type="text" placeholder="gemini-3.5-flash-lite" />
+                </div>
+                <div class="field">
+                  <label for="ai-validator-model">Validator Model</label>
+                  <input id="ai-validator-model" type="text" placeholder="gemini-3.5-flash-lite" />
+                </div>
+                <div class="field full">
+                  <label for="ai-fallback-models">Fallback Models</label>
+                  <input id="ai-fallback-models" type="text" placeholder="gemini-3.5-flash,gemini-flash-latest" />
+                  <span class="hint">Comma-separated models tried in order if the primary model fails.</span>
+                </div>
+                <div class="field">
+                  <label for="ai-max-tokens">Max Output Tokens</label>
+                  <input id="ai-max-tokens" type="number" min="1" max="100000" />
+                </div>
+                <div class="field">
+                  <label for="ai-temperature">Analyst Temperature</label>
+                  <input id="ai-temperature" type="number" min="0" max="2" step="0.05" />
+                </div>
+                <div class="field">
+                  <label for="ai-validator-temperature">Validator Temperature</label>
+                  <input id="ai-validator-temperature" type="number" min="0" max="2" step="0.05" />
+                </div>
+                <div class="field">
+                  <label for="ai-timeout-ms">Request Timeout (ms)</label>
+                  <input id="ai-timeout-ms" type="number" min="1000" max="600000" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="ai-max-retries">Max Retries</label>
+                  <input id="ai-max-retries" type="number" min="0" max="10" />
+                </div>
+                <div class="field checkbox-field">
+                  <label class="checkbox-label">
+                    <input id="ai-grounding" type="checkbox" />
+                    <span>
+                      <strong>Google Search Grounding</strong>
+                      <small>Allow the analyst to pull live fundamental context from the web.</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>Telegram Bot</h2>
+                  <p>Bot credentials used to deliver signals and receive commands</p>
+                </div>
+              </div>
+              <div class="card-body form-grid">
+                <div class="field full">
+                  <label for="tg-token">Bot Token</label>
+                  <div class="input-with-btn">
+                    <input id="tg-token" type="password" placeholder="123456:ABC-DEF…" spellcheck="false" />
+                    <button type="button" class="btn ghost small reveal-btn" data-target="tg-token">Show</button>
+                  </div>
+                  <span class="hint">Token from @BotFather. Changes apply immediately to the running bot.</span>
+                </div>
+                <div class="field">
+                  <label for="tg-chat-id">Owner Chat ID</label>
+                  <input id="tg-chat-id" type="text" placeholder="e.g. 123456789" />
+                  <span class="hint">Only this chat can use owner commands like /set and /pairs.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>Trading &amp; Risk</h2>
+                  <p>Chart capture defaults, risk sizing and timeframe lists</p>
+                </div>
+              </div>
+              <div class="card-body form-grid">
+                <div class="field full">
+                  <label for="tr-url">TradingView Chart URL</label>
+                  <input id="tr-url" type="text" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="tr-symbol">Default Symbol</label>
+                  <input id="tr-symbol" type="text" placeholder="OANDA:GBPUSD" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="tr-account-balance">Account Balance</label>
+                  <input id="tr-account-balance" type="number" min="0" step="any" />
+                </div>
+                <div class="field">
+                  <label for="tr-risk-percent">Risk Per Trade (%)</label>
+                  <input id="tr-risk-percent" type="number" value="5" readonly />
+                </div>
+                <div class="field">
+                  <label for="tr-jpeg-quality">Screenshot JPEG Quality</label>
+                  <input id="tr-jpeg-quality" type="number" min="1" max="100" />
+                </div>
+                <div class="field">
+                  <label for="tr-capture-wait">Capture Wait (ms)</label>
+                  <input id="tr-capture-wait" type="number" min="0" max="60000" step="100" />
+                </div>
+                <div class="field full">
+                  <label for="tr-timeframes">Timeframes</label>
+                  <input id="tr-timeframes" type="text" placeholder="D,240,60,30,15,5,3,1" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="tr-scalp-timeframes">Scalping Timeframes</label>
+                  <input id="tr-scalp-timeframes" type="text" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="tr-swing-timeframes">Swing Timeframes</label>
+                  <input id="tr-swing-timeframes" type="text" spellcheck="false" />
+                </div>
+              </div>
+            </div>
+
+            <div class="save-bar">
+              <span class="save-note">Settings are stored in your local <code>.env</code> file.</span>
+              <div class="save-actions">
+                <button type="button" class="btn ghost" id="btn-reload-settings">Reload</button>
+                <button type="submit" class="btn primary" id="btn-save-settings">Save Settings</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="card settings-card" id="relay-settings-card">
+            <div class="card-head">
+              <div>
+                <h2>Remote Access</h2>
+                <p>Pair this laptop with your Dapunterlee Cloud account for mobile access</p>
+              </div>
+              <span class="soft-badge" id="relay-status-badge">Not paired</span>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="relay-url">Relay URL</label>
+                  <input id="relay-url" type="url" placeholder="https://relay.example.com" spellcheck="false" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="relay-code">Pairing Code <span class="optional">From mobile app</span></label>
+                  <input id="relay-code" type="text" placeholder="XXXX-XXXX" spellcheck="false" autocomplete="off" maxlength="20" />
+                </div>
+                <div class="field">
+                  <label for="relay-name">Laptop Name</label>
+                  <input id="relay-name" type="text" placeholder="My Laptop" maxlength="80" autocomplete="off" />
+                </div>
+              </div>
+              <div class="relay-status" id="relay-status-text">Generate a pairing code on your phone, then enter it here.</div>
+            </div>
+            <div class="save-bar">
+              <span class="save-note">The laptop connects outbound; no router port forwarding is required.</span>
+              <div class="save-actions">
+                <button type="button" class="btn ghost" id="btn-relay-unpair">Unpair</button>
+                <button type="button" class="btn primary" id="btn-relay-pair">Pair laptop</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="signal-modal" class="modal-backdrop" hidden>
+    <div class="modal-card signal-modal-card" role="dialog" aria-modal="true" aria-labelledby="signal-modal-title">
+      <button type="button" class="btn ghost small modal-close" id="btn-signal-close">Close</button>
+      <div id="signal-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="pair-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pair-title">
+      <button type="button" class="btn ghost small modal-close" id="btn-pair-close">Close</button>
+      <div class="auth-kicker">Dapunterlee Cloud</div>
+      <h2 id="pair-title">Pair your laptop</h2>
+      <p class="modal-copy">Open Dapunterlee on your laptop, go to <strong>Settings → Remote Access</strong>, enter this one-time code and press <strong>Pair laptop</strong>.</p>
+      <div class="pair-code" id="pair-code">--------</div>
+      <div class="pair-expiry" id="pair-expiry"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="btn-pair-copy">Copy code</button>
+        <button type="button" class="btn ghost" id="btn-pair-new">New code</button>
+      </div>
+      <p class="modal-note">Keep this code private. It expires automatically and only links a laptop to your account.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="relay-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
