@@ -1187,6 +1187,35 @@ export async function connect() {
   }
 }
 
+export async function loginMt5(input = {}) {
+  const login = String(input.login ?? '').trim();
+  const password = String(input.password ?? '');
+  const server = String(input.server ?? '').trim();
+  if (!/^\d+$/.test(login)) {
+    return { ok: false, code: 'INVALID_LOGIN', error: 'MT5 account number must contain digits only.' };
+  }
+  if (!password) return { ok: false, code: 'INVALID_LOGIN', error: 'MT5 password is required.' };
+  if (!server) return { ok: false, code: 'INVALID_LOGIN', error: 'MT5 server is required.' };
+  try {
+    await bridge.start();
+    const data = await bridge.login({ login, password, server });
+    logger.info({ login, server, ok: data?.ok === true }, 'MT5 login completed');
+    return data;
+  } catch (err) {
+    const data = err.data || {};
+    logger.warn({ login, server, code: data.code || err.code, error: data.error || err.message }, 'MT5 login failed');
+    return {
+      ok: false,
+      code: data.code || err.code || 'MT5_LOGIN_FAILED',
+      error: data.error || err.message || 'MT5 login failed',
+      logged: data.logged,
+      connected: data.connected,
+      account: data.account || null,
+      terminal: data.terminal || null,
+    };
+  }
+}
+
 export async function getStatus() {
   const p = policy();
   let health = await bridge.health();

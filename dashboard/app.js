@@ -111,6 +111,7 @@ async function call(name, ...args) {
     'autotrade:status': ['/api/autotrade/status', 'GET'],
     'journal:get': ['/api/autotrade/journal', 'GET'],
     'autotrade:connect': ['/api/autotrade/connect', 'POST'],
+    'autotrade:login': ['/api/autotrade/mt5-login', 'POST'],
     'autotrade:save': ['/api/autotrade/settings', 'PUT'],
     'autotrade:close': ['/api/autotrade/close', 'POST'],
     'autotrade:closeAll': ['/api/autotrade/close-all', 'POST'],
@@ -156,6 +157,9 @@ async function call(name, ...args) {
   }
   if (name === 'autotrade:close') {
     opts.body = JSON.stringify({ ticket: args[0], volume: args[1] });
+  }
+  if (name === 'autotrade:login') {
+    opts.body = JSON.stringify(args[0] || {});
   }
   if (name === 'relay:pair') {
     opts.body = JSON.stringify(args[0] || {});
@@ -1075,11 +1079,23 @@ function renderAutoExecutions(executions) {
     .join('');
 }
 
+function prefillMt5Login(data) {
+  const loginEl = $('mt5-login');
+  const serverEl = $('mt5-server');
+  if (!loginEl || !serverEl) return;
+  const acct = data?.account;
+  const login = String(acct?.login || '').trim();
+  const server = String(acct?.server || '').trim();
+  if (!loginEl.value && /^\d+$/.test(login) && login !== '0') loginEl.value = login;
+  if (!serverEl.value && server && server.toLowerCase() !== 'unknown') serverEl.value = server;
+}
+
 function renderAutoTradeStatus(data) {
   if (!data || !data.policy) return;
   const p = data.policy;
   const acct = data.account;
   const bridge = data.bridge || {};
+  const terminalOnline = !!(data.terminal && data.terminal.connected);
   const positions = Array.isArray(data.positions) ? data.positions : [];
   const autoPositions = Array.isArray(data.autoPositions) ? data.autoPositions : [];
   const currency = acct?.currency || '';
@@ -1095,17 +1111,17 @@ function renderAutoTradeStatus(data) {
   $('at-account-meta').textContent = acct ? `${acct.login} · ${acct.server}` : 'Start MT5 and connect';
 
   const badge = $('at-bridge-badge');
-  if (bridge.ok) {
+  if (bridge.ok && terminalOnline) {
     badge.textContent = 'Connected';
     badge.className = 'soft-badge good';
-  } else if (bridge.reachable) {
+  } else if (bridge.ok || bridge.reachable) {
     badge.textContent = 'MT5 offline';
     badge.className = 'soft-badge bad';
   } else {
     badge.textContent = bridge.code === 'BRIDGE_START_FAILED' ? 'Start failed' : 'Stopped';
     badge.className = 'soft-badge';
   }
-  $('at-bridge-code').textContent = bridge.ok ? 'OK' : bridge.code || 'Not connected';
+  $('at-bridge-code').textContent = bridge.ok ? (terminalOnline ? 'OK' : 'OFFLINE') : bridge.code || 'Not connected';
 
   $('at-server').textContent = acct?.server || '—';
   $('at-login').textContent = acct?.login || '—';
@@ -1128,7 +1144,9 @@ function renderAutoTradeStatus(data) {
   autoEl.className = Number.isFinite(dailyPnl) ? (dailyPnl >= 0 ? 'at-pos' : 'at-neg') : '';
 
   const note = $('at-bridge-message');
-  if (bridge.ok) {
+  if (bridge.ok && !terminalOnline) {
+    note.textContent = 'MT5 terminal is offline or not signed in. Enter your MT5 account number, password and server above, then Sign In to MT5.';
+  } else if (bridge.ok) {
     note.textContent = p.enabled
       ? p.dryRun
         ? 'Dry run is on: approved signals are validated against MT5 but no orders are sent.'
@@ -1155,6 +1173,7 @@ async function loadAutoTradeStatus({ fillForm = false, silent = false } = {}) {
       fillAutoTradePolicy(data.policy || {});
       state.autoTradeLoaded = true;
     }
+    prefillMt5Login(data);
     renderAutoTradeStatus(data);
     return data;
   } catch (e) {
@@ -1211,6 +1230,58 @@ async function closeAutoPosition(ticket, volume) {
     await loadAutoTradeStatus({ silent: true });
   } catch (e) {
     toast(e.message, 'error');
+  }
+}
+
+async function loginMt5(event) {
+  if (event) event.preventDefault();
+  const btn = $('btn-mt5-login');
+  const statusEl = $('mt5-login-status');
+  const login = ($('mt5-login')?.value || '').trim();
+  const password = $('mt5-password')?.value || '';
+  const server = ($('mt5-server')?.value || '').trim();
+  if (!/^\d+$/.test(login)) {
+    statusEl.textContent = 'Enter a numeric MT5 account number.';
+    statusEl.className = 'mt5-login-status error';
+    toast(statusEl.textContent, 'error');
+    return;
+  }
+  if (!password) {
+    statusEl.textContent = 'Enter the MT5 trading password.';
+    statusEl.className = 'mt5-login-status error';
+    toast(statusEl.textContent, 'error');
+    return;
+  }
+  if (!server) {
+    statusEl.textContent = 'Enter the MT5 server name or address.';
+    statusEl.className = 'mt5-login-status error';
+    toast(statusEl.textContent, 'error');
+    return;
+  }
+  btn.disabled = true;
+  statusEl.textContent = 'Signing in to MT5...';
+  statusEl.className = 'mt5-login-status';
+  try {
+    const r = await call('autotrade:login', { login, password, server });
+    if (r?.ok) {
+      const acct = r.account || {};
+      statusEl.textContent = `Connected to ${acct.login || login} - ${acct.server || server}`;
+      statusEl.className = 'mt5-login-status ok';
+      $('mt5-password').value = '';
+      toast(`MT5 signed in to ${acct.login || login}`);
+    } else {
+      statusEl.textContent = r?.error || 'MT5 sign in failed';
+      statusEl.className = 'mt5-login-status error';
+      toast(statusEl.textContent, 'error');
+    }
+    await loadAutoTradeStatus({ silent: true });
+    if (state.page === 'journal') loadJournal({ silent: true });
+  } catch (e) {
+    statusEl.textContent = e.message || 'MT5 sign in failed';
+    statusEl.className = 'mt5-login-status error';
+    toast(statusEl.textContent, 'error');
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -2252,6 +2323,7 @@ $('btn-relay-pair').addEventListener('click', pairRelayFromUi);
 $('btn-relay-unpair').addEventListener('click', unpairRelayFromUi);
 
 $('autotrade-form').addEventListener('submit', saveAutoTradePolicy);
+$('mt5-login-form').addEventListener('submit', loginMt5);
 $('btn-at-connect').addEventListener('click', connectAutoTrade);
 $('btn-at-refresh').addEventListener('click', () => loadAutoTradeStatus({ silent: false }));
 $('btn-at-refresh-exec').addEventListener('click', () => loadAutoTradeStatus({ silent: false }));

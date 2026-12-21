@@ -1,6 +1,6 @@
 [package]
 name = "fx-analysis-bot"
-version = "0.3.6"
+version = "0.3.7"
 authors = ["Dapunterlee"]
 edition = "2021"
 

@@ -730,6 +730,103 @@ def journal_data(query):
     }
 
 
+SERVER_ADDRESS_ALIASES = {
+    "headway-demo": "mt5.demo.trade-hw.online",
+    "headway-real": "mt5.real.trade-hw.online",
+}
+
+
+def login_account(body):
+    global _initialized
+    raw_login = str(body.get("login") or "").strip()
+    password = str(body.get("password") or "")
+    server = str(body.get("server") or "").strip()
+    if not raw_login.isdigit() or not password or not server:
+        return {
+            "ok": False,
+            "code": "INVALID_LOGIN",
+            "error": "MT5 login, password and server are required.",
+        }, 400
+    if mt5 is None:
+        return {
+            "ok": False,
+            "code": "MT5_PACKAGE_MISSING",
+            "error": MT5_IMPORT_ERROR or "MetaTrader5 Python package is not installed",
+        }, 503
+    if not terminal_process_running():
+        return {
+            "ok": False,
+            "code": "MT5_TERMINAL_NOT_RUNNING",
+            "error": "MetaTrader 5 terminal is not running.",
+        }, 503
+
+    ok, error = ensure_mt5()
+    if not ok and "IPC timeout" in str(error or ""):
+        time.sleep(1)
+        ok, error = ensure_mt5()
+    if not ok:
+        return {"ok": False, "code": "MT5_NOT_CONNECTED", "error": error}, 503
+
+    login_id = int(raw_login)
+    connection_server = SERVER_ADDRESS_ALIASES.get(server.lower(), server)
+    log_event("mt5 login attempt", login=login_id, server=server, connection_server=connection_server)
+    try:
+        logged = bool(mt5.login(login_id, password=password, server=connection_server, timeout=60000))
+    except Exception as exc:
+        return {
+            "ok": False,
+            "code": "MT5_LOGIN_FAILED",
+            "error": f"MT5 login failed: {exc}",
+            "account": account_dict(),
+            "terminal": terminal_dict(),
+        }, 400
+
+    deadline = time.time() + 15
+    term = terminal_dict()
+    acct = account_dict()
+    while time.time() < deadline:
+        term = terminal_dict()
+        acct = account_dict()
+        if term and term.get("connected") and acct and int(acct.get("login") or 0) == login_id:
+            break
+        time.sleep(0.5)
+
+    term = terminal_dict()
+    acct = account_dict()
+    connected = bool(term and term.get("connected"))
+    account_ready = bool(
+        acct
+        and int(acct.get("login") or 0) == login_id
+        and connected
+    )
+    if logged and account_ready:
+        log_event("mt5 login succeeded", login=login_id, server=acct.get("server"))
+        return {
+            "ok": True,
+            "code": "OK",
+            "account": acct,
+            "terminal": term,
+        }, 200
+
+    raw_error = mt5_error()
+    log_event("mt5 login failed", login=login_id, server=server, logged=logged, connected=connected, error=raw_error)
+    if logged:
+        message = "MT5 accepted the login but is not connected yet. Check the server name or address and try again."
+    elif "Success" in str(raw_error):
+        message = "MT5 could not connect to that account. Check the login, password and server; if the broker is missing from the server list, use the broker's MT5 terminal."
+    else:
+        message = f"MT5 login failed: {raw_error}"
+    return {
+        "ok": False,
+        "code": "MT5_LOGIN_FAILED",
+        "error": message,
+        "logged": logged,
+        "connected": connected,
+        "account": acct,
+        "terminal": term,
+    }, 400
+
+
 def health():
     if mt5 is None:
         return {
@@ -840,9 +937,12 @@ class Handler(BaseHTTPRequestHandler):
             body = self.read_json()
         except Exception as exc:
             return self.send_json(400, {"ok": False, "error": str(exc)})
-        if not self.require_mt5():
-            return
         try:
+            if parsed.path == "/login":
+                payload, status = login_account(body)
+                return self.send_json(status, payload)
+            if not self.require_mt5():
+                return
             if parsed.path == "/resolve":
                 resolved = resolve_symbol(body.get("query") or body.get("symbol") or "")
                 if not resolved:

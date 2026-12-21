@@ -94,13 +94,13 @@ export function isRunning() {
 }
 
 export async function start() {
+  if (starting) return starting;
   if (isRunning() && port === bridgePort()) {
     return ensureStartedStatus();
   }
   if (isRunning() && port !== bridgePort()) {
     stop();
   }
-  if (starting) return starting;
   starting = (async () => {
     lastError = null;
     lastExit = null;
@@ -136,7 +136,7 @@ export async function start() {
       }
       logger.warn({ code, signal }, 'MT5 bridge exited');
     });
-    const health = await waitForBridge(8000);
+    const health = await waitForBridge(20000);
     logger.info({ ok: health.ok, code: health.code, error: health.error || null }, 'MT5 bridge ready');
     return health;
   })();
@@ -190,6 +190,10 @@ export function stop() {
 
 export async function account() {
   return request('GET', '/account');
+}
+
+export async function login({ login, password, server }) {
+  return request('POST', '/login', { login, password, server }, { timeoutMs: 80000 });
 }
 
 export async function symbols(query = '') {

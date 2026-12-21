@@ -248,6 +248,15 @@ function createApp({ staticDir }) {
     }
   });
 
+  app.post('/api/autotrade/mt5-login', async (req, res) => {
+    try {
+      const autoTrader = await import('../trading/autoTrader.js');
+      res.json(await autoTrader.loginMt5(req.body || {}));
+    } catch (err) {
+      res.json({ ok: false, code: 'MT5_LOGIN_FAILED', error: err.message });
+    }
+  });
+
   app.post('/api/autotrade/close', async (req, res) => {
     try {
       const autoTrader = await import('../trading/autoTrader.js');

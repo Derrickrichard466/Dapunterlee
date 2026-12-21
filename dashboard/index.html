@@ -92,7 +92,7 @@
         </div>
       </div>
 
-      <div class="sidebar-foot">v0.3.6 · Local &amp; Remote</div>
+      <div class="sidebar-foot">v0.3.7 · Local &amp; Remote</div>
     </aside>
 
     <div class="main-area">
@@ -536,6 +536,31 @@
                   <div class="at-kv-row"><span>Daily auto P&amp;L</span><b id="at-daily-pnl">—</b></div>
                 </div>
                 <div class="at-note" id="at-bridge-message">Auto-trading is off. Configure the policy and enable it when ready.</div>
+                <form id="mt5-login-form" class="mt5-login-form" autocomplete="off">
+                  <div class="mt5-login-head">
+                    <strong>MT5 Login</strong>
+                    <span>Sign in to a broker account without opening the MT5 login dialog</span>
+                  </div>
+                  <div class="mt5-login-grid">
+                    <div class="field">
+                      <label for="mt5-login">Account Number</label>
+                      <input id="mt5-login" name="login" type="text" inputmode="numeric" autocomplete="off" placeholder="Account number" spellcheck="false" />
+                    </div>
+                    <div class="field">
+                      <label for="mt5-password">Password</label>
+                      <input id="mt5-password" name="password" type="password" autocomplete="new-password" placeholder="Trading password" />
+                    </div>
+                    <div class="field">
+                      <label for="mt5-server">Server</label>
+                      <input id="mt5-server" name="server" type="text" autocomplete="off" placeholder="Headway-Demo" spellcheck="false" />
+                    </div>
+                  </div>
+                  <div class="action-row">
+                    <button type="submit" class="btn primary small" id="btn-mt5-login">Sign In to MT5</button>
+                    <span class="mt5-login-status" id="mt5-login-status" aria-live="polite"></span>
+                  </div>
+                  <p class="mt5-login-hint">Password is sent only to the local bridge and is never saved. Enter your broker server name or server address; Headway-Demo and Headway-Real are resolved automatically.</p>
+                </form>
                 <div class="action-row">
                   <button type="button" class="btn primary small" id="btn-at-connect">Connect MT5</button>
                   <button type="button" class="btn ghost small" id="btn-at-refresh">Refresh</button>

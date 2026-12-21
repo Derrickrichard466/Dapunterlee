@@ -1737,7 +1737,79 @@ html[data-theme='dark'] .at-note {
 }
 
 @media (max-width: 1180px) {
-  .at-check-row {
+.mt5-login-form {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.mt5-login-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.mt5-login-head strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.mt5-login-head span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.mt5-login-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mt5-login-grid .field {
+  margin-bottom: 0;
+}
+
+.mt5-login-form .action-row {
+  margin-top: 10px;
+}
+
+.mt5-login-status {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.mt5-login-status.ok {
+  color: var(--green);
+}
+
+.mt5-login-status.error {
+  color: var(--red);
+}
+
+.mt5-login-hint {
+  margin: 8px 0 0;
+  color: var(--muted-light);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+html[data-theme='dark'] .mt5-login-form {
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .mt5-login-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.at-check-row {
     grid-template-columns: minmax(0, 1fr);
   }
   .at-kv {
